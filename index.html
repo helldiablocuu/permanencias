@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Control Diario de Permanencias - IMSS Chihuahua</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f9f9f9;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #000;
+      padding-bottom: 10px;
+    }
+    .header h1 {
+      font-size: 16pt;
+      margin: 2px 0;
+    }
+    .header h2 {
+      font-size: 14pt;
+      margin: 2px 0;
+    }
+    .header h3 {
+      font-size: 12pt;
+      margin: 2px 0;
+    }
+    .controls {
+      margin: 20px 0;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    button {
+      padding: 8px 15px;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+    }
+    .btn-excel { background-color: #217346; color: white; }
+    .btn-pdf { background-color: #C62828; color: white; }
+    .btn-reset { background-color: #FF9800; color: white; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 10pt;
+    }
+    th, td {
+      border: 1px solid #000;
+      padding: 5px;
+      text-align: center;
+    }
+    th {
+      background-color: #f2f2f2;
+      font-weight: bold;
+    }
+    .signature-row td {
+      height: 60px;
+      vertical-align: top;
+      padding-top: 10px;
+    }
+    .signature-row td:first-child,
+    .signature-row td:nth-child(2),
+    .signature-row td:last-child {
+      text-align: center;
+    }
+    .signature-row td span {
+      display: block;
+      font-size: 10pt;
+      font-weight: bold;
+    }
+    .signature-row td div {
+      margin-top: 5px;
+      font-size: 8pt;
+      font-weight: normal;
+    }
+    input[type="text"], input[type="time"], select {
+      width: 100%;
+      padding: 2px;
+      font-size: 10pt;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .checkbox-cell {
+      text-align: center;
+      padding: 0;
+    }
+    .checkbox-cell input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>INSTITUTO MEXICANO DEL SEGURO SOCIAL</h1>
+    <h2>DELEGACION CHIHUAHUA</h2>
+    <h3>HOSPITAL GENERAL REGIONAL No. 66</h3>
+    <h3>CONTROL DIARIO DE PERMANENCIAS DEL PERSONAL DE LIMPIEZA E HIGIENE</h3>
+  </div>
+
+  <div class="controls">
+    <button class="btn-excel" onclick="exportToExcel()">Descargar Excel</button>
+    <button class="btn-pdf" onclick="exportToPDF()">Descargar PDF</button>
+    <button class="btn-reset" onclick="resetForm()">Resetear Formulario</button>
+  </div>
+
+  <form id="controlForm">
+    <table id="controlTable">
+      <thead>
+        <tr>
+          <th colspan="2">FECHA:</th>
+          <td colspan="2"><input type="text" id="fecha" placeholder="DD/MM/AAAA"></td>
+          <th colspan="2">TURNO:</th>
+          <td colspan="4"><input type="text" id="turno" placeholder="Matutino / Vespertino / Nocturno"></td>
+        </tr>
+        <tr>
+          <th>SERVICIO</th>
+          <th>PERSONAL ASIGNADO</th>
+          <th>HORA</th>
+          <th>ESTADO DE LIMPIEZA<br>(✓ limpio)</th>
+          <th>SERVICIO DESINFECTADO<br>(✓ sí)</th>
+          <th>RUTINA<br>(✓ sí)</th>
+          <th>EXHAUSTIVO<br>(✓ sí)</th>
+          <th>FIRMA DEL AUXILIAR</th>
+          <th>RELEVANTES U OBSERVACIONES</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Lista de servicios -->
+        <script>
+          const servicios = [
+            "Seleccionar servicio",
+            "PREMATUROS", "LACTANTES", "ESCOLARES",
+            "2 HOSP. A", "2 HOSP. B", "2 HOSP. C",
+            "1 HOSP. A", "1 HOSP. B", "1 HOSP. C",
+            "G HOSP. A", "G HOSP. B",
+            "QUIROFANO", "CEYE", "CLINICA HERIDAS", "ENDOSCOPIA",
+            "UMA", "HEMODIALISIS", "QUIMIOTERAPIA", "HINHALOTERAPIA",
+            "TRABAJO SOCIAL", "UCIA", "UCIN", "ARCHIVO", "ONCOCREAN",
+            "OCOCIRUGIA", "ADMISION TOCO", "FARMACIA", "FISIATRIA",
+            "LABORATORIO", "BANCO DE SANGRE", "IMAGENOLOGIA", "PATOLOGIA",
+            "URG ADULTOS", "URG PEDIATRICAS", "RX URG", "EXTERNO",
+            "OF. ADMINISTRATIVAS", "GOBIERNO",
+            "SALA 2P BAÑOS P.", "SALA 3P BAÑOS P.", "SALA 1P BAÑOS P.",
+            "CONSULTA 1", "CONSULTA 2", "CONSULTA 3", "CONSULTA G",
+            "SALA URG BAÑOS P.", "SALA GINE BAÑOS P."
+          ];
+        </script>
+
+        <!-- Generar 20 filas -->
+        <script>
+          document.write(`
+            ${Array.from({length: 20}, (_, i) => `
+              <tr class="data-row">
+                <td>
+                  <select>
+                    ${servicios.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                  </select>
+                </td>
+                <td><input type="text" placeholder="Nombre"></td>
+                <td><input type="time"></td>
+                <td class="checkbox-cell"><input type="checkbox"></td>
+                <td class="checkbox-cell"><input type="checkbox"></td>
+                <td class="checkbox-cell"><input type="checkbox"></td>
+                <td class="checkbox-cell"><input type="checkbox"></td>
+                <td><input type="text" placeholder="Firma"></td>
+                <td><input type="text" placeholder="Observaciones"></td>
+              </tr>
+            `).join('')}
+          `);
+        </script>
+      </tbody>
+      <tfoot>
+        <tr class="signature-row">
+          <td colspan="3">
+            <span>C. EDGAR RAUL ARANA ACEVEDO</span>
+            <div>N39 SUPERVISOR LH</div>
+          </td>
+          <td colspan="4">
+            <span>C. FCO. JAVIER FERNANDEZ LERMA</span>
+            <div>N32 JEFE DE LIMPIEZA E HIGIENE</div>
+          </td>
+          <td colspan="2">
+            <input type="text" id="ayudanteLH" placeholder="Nombre del ayudante">
+            <div>AYUDANTE DE LH</div>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </form>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+  <script>
+    // Función para exportar a Excel
+    function exportToExcel() {
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.table_to_sheet(document.getElementById('controlTable'));
+      XLSX.utils.book_append_sheet(wb, ws, "Control Diario");
+      XLSX.writeFile(wb, "Control_Diario_Limpieza_" + new Date().toISOString().split('T')[0] + ".xlsx");
+    }
+
+    // Función para exportar a PDF
+    function exportToPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('landscape', 'mm', 'a4');
+
+      const table = document.getElementById('controlTable');
+      doc.autoTable({
+        html: table,
+        startY: 10,
+        theme: 'grid',
+        styles: { fontSize: 8 },
+        headStyles: { fillColor: [242, 242, 242], textColor: [0, 0, 0] },
+        didDrawPage: function (data) {
+          doc.setFontSize(10);
+          doc.text("Control Diario de Permanencias - IMSS Chihuahua", 15, 8);
+        }
+      });
+
+      doc.save("Control_Diario_Limpieza_" + new Date().toISOString().split('T')[0] + ".pdf");
+    }
+
+    // Función para resetear el formulario
+    function resetForm() {
+      if (confirm("¿Estás seguro de que deseas resetear todo el formulario?")) {
+        document.getElementById('fecha').value = '';
+        document.getElementById('turno').value = '';
+        document.getElementById('ayudanteLH').value = '';
+        const inputs = document.querySelectorAll('input[type="text"], input[type="time"]');
+        inputs.forEach(input => input.value = '');
+        const selects = document.querySelectorAll('select');
+        selects.forEach(sel => sel.selectedIndex = 0);
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach(cb => cb.checked = false);
+      }
+    }
+  </script>
+</body>
+</html>
